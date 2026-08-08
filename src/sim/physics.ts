@@ -70,17 +70,21 @@ export function applyMovementIntent(
 
 export function applyGravityAndFriction(entity: Entity, frame: FrameDef): void {
   const onGround = isOnGround(entity);
+  // 子彈不受重力 —— 大多數 LF2 飛行道具是直線彈道，不是拋物線；
+  // 這是角色招式數值的自由設計範疇，不是全域物理常數。
+  const isProjectile = frame.behavior.kind === "projectile";
 
-  if (!onGround) {
+  if (!onGround && !isProjectile) {
     entity.vel.y += GRAVITY;
   }
 
-  // 走/跑每幀自行設定速度；airborne 則刻意保留動量 ——
+  // 走/跑每幀自行設定速度；airborne/projectile 則刻意保留動量 ——
   // 起跳預備動作雖然人還踩在地上，卻不該被地面摩擦煞掉助跑的速度，
-  // 否則「助跑起跳前衝」會依預備動作的長度而縮水。
+  // 否則「助跑起跳前衝」會依預備動作的長度而縮水。子彈同理：
+  // 沒有摩擦力，飛行速度才會是一條直線而不是逐漸減速的拋物線。
   const behavior = frame.behavior.kind;
   const preservesMomentum =
-    behavior === "walk" || behavior === "run" || behavior === "airborne";
+    behavior === "walk" || behavior === "run" || behavior === "airborne" || isProjectile;
   if (!preservesMomentum) {
     const friction = onGround ? FRICTION_GROUND : FRICTION_AIR;
     entity.vel.x = decayToZero(entity.vel.x, friction);

@@ -9,7 +9,15 @@
       "Bash(pnpm check *)",
       "Bash(pnpm lint *)",
       "Bash(python3 -)",
-      "Bash(pnpm build *)"
+      "Bash(pnpm build *)",
+      "Bash(npx tsc *)",
+      "Bash(npx eslint *)",
+      "Bash(npx vite *)",
+      "Bash(command -v chromium-cli)",
+      "Read(//tmp/claude-1001/bundled-skills/2.1.226/**)",
+      "Read(//tmp/claude-1001/**)",
+      "Bash(lsof -ti:5183 -sTCP:LISTEN)",
+      "Bash(xargs -r kill)"
     ]
   }
 }

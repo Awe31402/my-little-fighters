@@ -490,6 +490,98 @@ const caught = shifted(
   -6,
 );
 
+// ── 施法者 #2：能量彈 ────────────────────────────────────────────
+// M2 只需要三格施法動作（起手聚氣 / 生效放出 / 收招）與子彈本身兩格。
+// 其餘姿勢（站、走、跑、跳、防禦、受擊…）直接沿用上面的姿勢庫 ——
+// 骨架姿勢是通用的人體動作，不是角色專屬資產，沒有理由每個角色重畫一份。
+
+/** 施法起手：雙手收到胸前聚氣 */
+const castStart = pose({
+  head: { x: 2, y: -70 },
+  neck: { x: 1, y: -60 },
+  shoulderL: { x: -6, y: -58 },
+  shoulderR: { x: 9, y: -58 },
+  elbowL: { x: 0, y: -52 },
+  elbowR: { x: 14, y: -52 },
+  handL: { x: 6, y: -44 },
+  handR: { x: 18, y: -46 },
+  hipL: { x: -7, y: -34 },
+  kneeL: { x: -9, y: -18 },
+  footL: { x: -11, y: 0 },
+});
+
+/** 施法生效：雙手向前推出，能量彈射出的瞬間 */
+const castHit = pose({
+  head: { x: 4, y: -71 },
+  neck: { x: 3, y: -61 },
+  shoulderL: { x: -4, y: -59 },
+  shoulderR: { x: 12, y: -59 },
+  elbowL: { x: 6, y: -54 },
+  elbowR: { x: 28, y: -56 },
+  handL: { x: 14, y: -48 },
+  handR: { x: 44, y: -56 },
+  hipL: { x: -7, y: -34 },
+  kneeL: { x: -10, y: -18 },
+  footL: { x: -12, y: 0 },
+});
+
+/** 施法收招：後座力讓雙手收回 */
+const castEnd = pose({
+  head: { x: -2, y: -69 },
+  neck: { x: -1, y: -59 },
+  shoulderL: { x: -9, y: -57 },
+  shoulderR: { x: 6, y: -57 },
+  elbowL: { x: -14, y: -48 },
+  elbowR: { x: 4, y: -46 },
+  handL: { x: -18, y: -40 },
+  handR: { x: 8, y: -38 },
+  hipL: { x: -7, y: -34 },
+  kneeL: { x: -9, y: -18 },
+  footL: { x: -11, y: 0 },
+});
+
+/**
+ * 能量彈飛行中：所有關節收縮在實體位置附近，讓骨架讀起來是一顆緊實的球，
+ * 而不是一個攤開的火柴人。子彈的「姿勢」跟角色的姿勢是同一套資料格式 ——
+ * 這正是統一 Entity 模型的體現，不需要另外的渲染路徑。
+ */
+const energyFly: Pose = {
+  head: { x: 0, y: -6 },
+  neck: { x: 0, y: -3 },
+  pelvis: { x: 0, y: 3 },
+  shoulderL: { x: -5, y: -2 },
+  shoulderR: { x: 5, y: -2 },
+  elbowL: { x: -8, y: 0 },
+  elbowR: { x: 8, y: 0 },
+  handL: { x: -10, y: 2 },
+  handR: { x: 10, y: 2 },
+  hipL: { x: -4, y: 4 },
+  hipR: { x: 4, y: 4 },
+  kneeL: { x: -6, y: 7 },
+  kneeR: { x: 6, y: 7 },
+  footL: { x: -3, y: 9 },
+  footR: { x: 3, y: 9 },
+};
+
+/** 能量彈破裂：關節向四面炸開成一個星芒。 */
+const energyBreak: Pose = {
+  head: { x: 0, y: 0 },
+  neck: { x: 0, y: 0 },
+  pelvis: { x: 0, y: 0 },
+  shoulderL: { x: -14, y: -14 },
+  shoulderR: { x: 14, y: -14 },
+  elbowL: { x: -22, y: -22 },
+  elbowR: { x: 22, y: -22 },
+  handL: { x: -30, y: -30 },
+  handR: { x: 30, y: -30 },
+  hipL: { x: -14, y: 14 },
+  hipR: { x: 14, y: 14 },
+  kneeL: { x: -22, y: 22 },
+  kneeR: { x: 22, y: 22 },
+  footL: { x: -30, y: 30 },
+  footR: { x: 30, y: 30 },
+};
+
 export const POSES: Readonly<Record<PoseId, Pose>> = {
   stand_0: stand0,
   stand_1: stand1,
@@ -524,4 +616,10 @@ export const POSES: Readonly<Record<PoseId, Pose>> = {
   catch_knee: catchKnee,
   throw_out: throwOut,
   caught,
+
+  cast_start: castStart,
+  cast_hit: castHit,
+  cast_end: castEnd,
+  energy_fly: energyFly,
+  energy_break: energyBreak,
 };

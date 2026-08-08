@@ -102,12 +102,25 @@ function bfs(start: readonly FrameId[], adjacency: Map<FrameId, FrameId[]>): Set
 export interface GraphAnalysis {
   /** 從引擎入口出發走得到的格。 */
   reachable: Set<FrameId>;
-  /** 能走回站立的格。 */
+  /** 能走回站立、或走到終端（消失）的格。 */
   canReturnToNeutral: Set<FrameId>;
   /** 宣告了卻永遠到不了的格（多半是打錯字或改名沒改到）。 */
   orphans: FrameId[];
   /** 進得去出不來的格 —— 死狀態。 */
   deadStates: FrameId[];
+}
+
+/**
+ * 「終端」格：`next` 直接是 `"destroy"`，實體在此消失（子彈用，見 `outgoingEdges`）。
+ *
+ * M2 引入子彈後才需要這個概念：子彈的正常結局是消失而不是走回 `entries.stand`——
+ * 「回得去中立」原本是 M1 對格鬥角色的驗收語意，但一個只在自己的生命週期裡
+ * 從生到滅、從沒卡死過的子彈，跟「打不完的死狀態」是兩回事，不該被同一個檢查誤判。
+ */
+function terminalFrames(def: EntityDef): FrameId[] {
+  return Object.values(def.frames)
+    .filter((f) => f.next === "destroy")
+    .map((f) => f.id);
 }
 
 export function analyzeFrameGraph(def: EntityDef): GraphAnalysis {
@@ -120,7 +133,7 @@ export function analyzeFrameGraph(def: EntityDef): GraphAnalysis {
   }
 
   const reachable = bfs(engineEntryPoints(def), forward);
-  const canReturnToNeutral = bfs([def.entries.stand], reverse);
+  const canReturnToNeutral = bfs([def.entries.stand, ...terminalFrames(def)], reverse);
 
   const declared = Object.keys(def.frames);
   return {

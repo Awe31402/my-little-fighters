@@ -5,6 +5,7 @@ import type {
   Entity,
   EntityDef,
   FrameDef,
+  FrameId,
   InputSnapshot,
   Registry,
   Transition,
@@ -142,7 +143,13 @@ export function defaultTransitions(behavior: Behavior, def: EntityDef): Transiti
   }
 }
 
-/** 取優先序最高、成立的轉移；同分時取先宣告者。 */
+/** 目標格若標了 mpCost，MP 不夠就不准轉移進去 —— 招式數值自己說話，引擎不特判角色。 */
+function canAfford(entity: Entity, def: EntityDef, frameId: FrameId): boolean {
+  const cost = def.frames[frameId]?.mpCost;
+  return cost === undefined || entity.mp >= cost;
+}
+
+/** 取優先序最高、成立且付得起的轉移；同分時取先宣告者。 */
 export function pickTransition(
   frame: FrameDef,
   ctx: TransitionContext,
@@ -153,6 +160,7 @@ export function pickTransition(
   for (const t of candidates) {
     if (best !== null && t.priority <= best.priority) continue;
     if (!evalCondition(t.when, ctx)) continue;
+    if (!canAfford(ctx.entity, ctx.def, t.to)) continue;
     best = t;
   }
   return best;
@@ -170,6 +178,13 @@ export function enterFrame(entity: Entity, def: EntityDef, frameId: string): voi
   entity.frameTimer = 0;
   // 硬直覆寫只對「被打進去的那一格」有效，離開就失效。
   entity.frameWaitOverride = null;
+
+  // MP 消耗綁在「進入這一格」，不管是靠 cancel、自然 next 還是被引擎強制放進去 ——
+  // pickTransition 已經用 canAfford 擋掉了「玩家選擇但付不起」的路徑，
+  // 這裡只需要無條件扣款。夾在 0 是防止並發扣款（理論上不會發生）把 MP 打成負值。
+  if (frame.mpCost !== undefined) {
+    entity.mp = Math.max(0, entity.mp - frame.mpCost);
+  }
 
   const v = frame.velocity;
   if (v !== undefined) {

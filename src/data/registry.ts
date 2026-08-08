@@ -1,5 +1,7 @@
 import { BRAWLER } from "./characters/brawler";
+import { CASTER } from "./characters/caster";
 import { POSES } from "./poses";
+import { ENERGY_BALL } from "./projectiles/energy_ball";
 import { SCENES } from "./scenes";
 import type { Registry } from "../sim/types";
 
@@ -12,7 +14,7 @@ import type { Registry } from "../sim/types";
  */
 export function buildRegistry(): Registry {
   return {
-    defs: { [BRAWLER.id]: BRAWLER },
+    defs: { [BRAWLER.id]: BRAWLER, [CASTER.id]: CASTER, [ENERGY_BALL.id]: ENERGY_BALL },
     poses: POSES,
     scenes: SCENES,
   };

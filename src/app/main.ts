@@ -30,7 +30,7 @@ const SCENE_ID = "training";
 
 const SPAWNS: SpawnOptions[] = [
   { defId: "brawler", frameId: "stand_0", pos: { x: 280, y: 0, z: 90 }, facing: 1, team: 0, playerSlot: 0 },
-  { defId: "brawler", frameId: "stand_0", pos: { x: 520, y: 0, z: 90 }, facing: -1, team: 1, playerSlot: 1 },
+  { defId: "caster", frameId: "stand_0", pos: { x: 520, y: 0, z: 90 }, facing: -1, team: 1, playerSlot: 1 },
 ];
 
 function freshState(): GameState {
@@ -90,17 +90,21 @@ function describe(s: GameState): string {
     const label = e.playerSlot !== null ? `P${e.playerSlot + 1}` : `#${e.id}`;
     const max = registry.defs[e.defId]?.health ?? 1;
     const grabbed = e.caughtBy !== null ? " [被抓]" : e.catching !== null ? " [抓人中]" : "";
+    const maxMp = registry.defs[e.defId]?.mp ?? 0;
     lines.push(
       `${label} ${e.frameId.padEnd(16)} ` +
         `hp ${Math.max(0, Math.round(e.hp)).toString().padStart(3)}/${max} ` +
+        `mp ${Math.max(0, Math.round(e.mp)).toString().padStart(3)}/${maxMp} ` +
         `fall ${fmt(e.fallGauge)} def ${fmt(e.defendGauge)} ` +
         `pos(${fmt(e.pos.x)}, ${fmt(e.pos.y)}, ${fmt(e.pos.z)}) ` +
         `${e.facing === 1 ? "→" : "←"}${grabbed}`,
     );
   }
   lines.push("");
-  lines.push("P1 方向鍵 + J攻擊 K跳 L防禦    P2 WASD + F攻擊 G跳 H防禦");
-  lines.push("連點方向兩下起跑 · 攻擊鍵連按接三段 · 跑動中攻擊 · 空中攻擊 · 防禦鍵接攻擊鍵=抓取 · 抓住後 攻擊=膝擊 跳躍=前摔 後退=後摔");
+  lines.push("P1 拳手：方向鍵 + J攻擊 K跳 L防禦    P2 施法者：WASD + F攻擊 G跳 H防禦");
+  lines.push("拳手：連點方向兩下起跑 · 攻擊鍵連按接三段 · 跑動中攻擊 · 空中攻擊");
+  lines.push("兩者皆有：防禦鍵接攻擊鍵=抓取 · 抓住後 跳躍=摔出");
+  lines.push("施法者專屬：上 接 攻擊鍵 = 放能量彈（消耗 40 MP，子彈能被打掉、能跟另一顆對撞抵銷）");
   lines.push("主控台：lf.dumpBoxes() 印出本幀所有判定盒 · lf.reset() 重來 · lf.saveReplay() 下載 replay");
   return lines.join("\n");
 }
@@ -160,7 +164,13 @@ const lf = {
 
 if (import.meta.hot) {
   import.meta.hot.accept(
-    ["../data/registry", "../data/characters/brawler", "../data/poses"],
+    [
+      "../data/registry",
+      "../data/characters/brawler",
+      "../data/characters/caster",
+      "../data/projectiles/energy_ball",
+      "../data/poses",
+    ],
     () => {
       registry = buildRegistry();
       console.info("[hmr] 已套用新的角色資料，對局未中斷");
