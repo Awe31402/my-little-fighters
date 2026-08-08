@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm approve-builds *)",
+      "Bash(pnpm rebuild *)",
+      "Bash(pnpm typecheck *)",
+      "Bash(pnpm test *)",
+      "Bash(npx vitest *)",
+      "Bash(pnpm check *)",
+      "Bash(pnpm lint *)",
+      "Bash(python3 -)",
+      "Bash(pnpm build *)"
+    ]
+  }
+}
